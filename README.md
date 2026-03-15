@@ -2,6 +2,8 @@
 
 A command-line tool for renaming tax documents according to a standardized naming convention.
 
+**Project Home**: https://codeberg.org/zcutlip/tax-doc-renamer
+
 ## Usage
 
 ```bash
