@@ -2,22 +2,32 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-json
+      - id: check-json # validates JSON files
         exclude: ^\.vscode\/.*$
-      - id: check-yaml
-      - id: check-merge-conflict
+      - id: check-yaml # validates YAML files
+      - id: check-merge-conflict # checks for merge conflict markers
+      - id: check-ast # ensures Python files parse as valid AST
+      - id: check-builtin-literals # uses literal syntax for builtins
+      - id: check-docstring-first # ensures docstring is first in module
+      - id: debug-statements # checks for debugger imports and breakpoints
+      - id: trailing-whitespace # trims trailing whitespace
+      - id: end-of-file-fixer # ensures files end with newline
+      - id: check-added-large-files # prevents giant files from being committed
+      - id: check-case-conflict # checks for files that would conflict on case-insensitive filesystems
+      - id: detect-private-key # detects private keys
+      - id: mixed-line-ending # replaces mixed line endings with LF
   - repo: https://github.com/PyCQA/flake8
     rev: 7.3.0
     hooks:
-    - id: flake8
+    - id: flake8 # Python linting
   - repo: https://github.com/hhatto/autopep8
     rev: 'v2.3.2'
     hooks:
-    - id: autopep8
+    - id: autopep8 # auto-formats Python to PEP 8 style
   - repo: https://github.com/pycqa/isort
     rev: 8.0.1
     hooks:
-      - id: isort
+      - id: isort # sorts Python imports
         name: isort (python)
       - id: isort
         name: isort (cython)
@@ -28,7 +38,7 @@ repos:
   - repo: https://github.com/asottile/pyupgrade
     rev: v3.21.2
     hooks:
-      - id: pyupgrade
+      - id: pyupgrade # upgrades Python syntax to newer versions
         args:
           - --py312-plus
 ci:
