@@ -1,0 +1,4 @@
+# git should ignore these but we don't want rg or other tools to ignore them
+!/test
+!/output
+!/2025-tax-docs
