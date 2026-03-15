@@ -1,4 +1,11 @@
 repos:
+  - repo: local
+    hooks:
+      - id: forbid-pdfs
+        name: Forbid PDF files
+        entry: 'Found PDF file - these should not be committed'
+        language: fail
+        files: '\.[pP][dD][fF]$'
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
