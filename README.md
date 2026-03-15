@@ -75,4 +75,4 @@ Rename files in place (move instead of copy):
 
 ## Naming Convention
 
-See [2025-tax-file-naming-convention.md](2025-tax-file-naming-convention.md) for the complete file naming specification.
+See [2025-tax-document-naming-convention.md](2025-tax-document-naming-convention.md) for the complete file naming specification.
