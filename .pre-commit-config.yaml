@@ -20,6 +20,7 @@ repos:
       - id: trailing-whitespace # trims trailing whitespace
       - id: end-of-file-fixer # ensures files end with newline
       - id: check-added-large-files # prevents giant files from being committed
+        exclude: ^assets/screen-recording\.gif$
       - id: check-case-conflict # checks for files that would conflict on case-insensitive filesystems
       - id: detect-private-key # detects private keys
       - id: mixed-line-ending # replaces mixed line endings with LF
