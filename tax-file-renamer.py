@@ -175,6 +175,49 @@ def detect_form_type(filename):
     return None
 
 
+def parse_basename(filename):
+    import re
+    name = Path(filename).stem
+
+    for form_type, pattern_info in NAMING_PATTERNS.items():
+        format_str = pattern_info["format"]
+
+        regex_str = "^"
+
+        if pattern_info["fields"]:
+            regex_str += "(CORRECTED |AMENDED )?"
+
+        escaped_format = re.escape(format_str)
+
+        for field in pattern_info["fields"]:
+            escaped_format = escaped_format.replace(
+                re.escape("(") + re.escape(f"{{{field}}}") + re.escape(")"),
+                r"\(([^)]+)\)"
+            )
+
+        regex_str += escaped_format
+        regex_str += r"(-\d+)?$"
+
+        match = re.match(regex_str, name)
+        if match:
+            values = {}
+            if pattern_info["fields"]:
+                groups = match.groups()
+                # Group 0 is always the optional prefix (CORRECTED |AMENDED )
+                # Field values start at index 1
+                # Take exactly N field values (where N = number of fields)
+                field_values = list(groups[1:1 + len(pattern_info["fields"])])
+                # Pad with None if we don't have enough values
+                while len(field_values) < len(pattern_info["fields"]):
+                    field_values.append(None)
+                for field_name, field_value in zip(pattern_info["fields"],
+                                                   field_values):
+                    values[field_name] = field_value
+            return True, form_type, values
+
+    return False, None, {}
+
+
 def get_file_extension(filename):
     return Path(filename).suffix
 
@@ -288,7 +331,59 @@ def process_file(file_path, output_dir=None, move_original=False):
     file_path = str(file_path)
 
     if not os.path.isfile(file_path):
-        print(f"Error: File not found at '{file_path}'")
+        print(f"Error: File not found at \'{file_path}\'")
+        return False
+
+    matches, form_type, values = parse_basename(os.path.basename(file_path))
+
+    if matches:
+        print(f"File already properly named as {form_type}")
+
+        REMEMBERED_FIELDS.update(values)
+
+        new_filename = os.path.basename(file_path)
+
+        original_name = os.path.basename(file_path)
+        print(f"Filename: {original_name}")
+
+        if move_original:
+            if output_dir:
+                os.makedirs(output_dir, exist_ok=True)
+                new_path = os.path.join(output_dir, new_filename)
+            else:
+                directory = os.path.dirname(file_path)
+                new_path = os.path.join(directory, new_filename)
+
+            if new_path == file_path:
+                print("File is already in correct location.")
+                return True
+
+            if os.path.exists(new_path):
+                print(f"Error: File already exists at {new_path}")
+                return False
+
+            action = "Move"
+        else:
+            if output_dir:
+                os.makedirs(output_dir, exist_ok=True)
+                new_path = os.path.join(output_dir, new_filename)
+            else:
+                new_path = os.path.join(".", new_filename)
+
+            if os.path.exists(new_path):
+                print(f"Error: File already exists at {new_path}")
+                return False
+
+            action = "Copy"
+
+        confirm = input(f"\n{action} file? (y/n) [y]: ").strip().lower()
+        if confirm != 'n':
+            if move_original:
+                shutil.move(file_path, new_path)
+            else:
+                shutil.copy2(file_path, new_path)
+            print(f"Success: {action}d to '{new_path}'")
+            return True
         return False
 
     detected_type = detect_form_type(os.path.basename(file_path))
