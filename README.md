@@ -21,6 +21,7 @@ A command-line tool for renaming tax documents according to a standardized namin
 | `-f, --file` | Path to file, glob pattern, or directory (can be specified multiple times) |
 | `-o, --output` | Output directory for renamed files (default: `./output/`) |
 | `--move` | Rename/move original files instead of copying |
+| `--ext` | Additional extensions to allow (comma-separated, e.g., `docx,txt`) |
 
 ### Examples
 
@@ -48,6 +49,19 @@ Rename files in place (move instead of copy):
 ```bash
 ./tax-file-renamer.py -f document.pdf --move
 ```
+
+Process PDF and DOCX files:
+```bash
+./tax-file-renamer.py -f /path/to/docs/ --ext docx
+```
+
+## File Filtering
+
+The script automatically skips:
+- **System files**: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `.localized`
+- **Non-PDF files** (unless overridden with `--ext`)
+
+Skipped files are reported to help you identify what was excluded.
 
 ## Supported Form Types
 
