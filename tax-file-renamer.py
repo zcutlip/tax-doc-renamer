@@ -6,6 +6,9 @@ import os
 import shutil
 from pathlib import Path
 
+ALLOWED_EXTENSIONS = {'.pdf'}
+SKIP_FILES = {'.DS_Store', 'Thumbs.db', 'desktop.ini', '.localized'}
+
 # Define naming patterns with required fields
 NAMING_PATTERNS = {
     "W-2": {
@@ -116,6 +119,17 @@ FIELD_PROMPTS = {
 REMEMBERED_FIELDS = {}
 
 
+def should_skip_file(file_path, allowed_ext=ALLOWED_EXTENSIONS):
+    """Check if file should be skipped. Returns (skip: bool, reason: str)."""
+    name = os.path.basename(file_path)
+    if name in SKIP_FILES:
+        return True, "system file"
+    ext = Path(file_path).suffix.lower()
+    if ext not in allowed_ext:
+        return True, f"unsupported extension '{ext}'"
+    return False, ""
+
+
 def get_user_input(field_name):
     prompt = FIELD_PROMPTS.get(field_name, f"Enter {field_name}: ")
 
@@ -222,21 +236,32 @@ def get_file_extension(filename):
     return Path(filename).suffix
 
 
-def expand_file_paths(path_spec):
+def expand_file_paths(path_spec, allowed_ext=ALLOWED_EXTENSIONS):
     path_spec = path_spec.strip('"\'')
     expanded = os.path.expanduser(path_spec)
 
+    files = []
     if os.path.isdir(expanded):
-        return [f for f in Path(expanded).iterdir() if f.is_file()]
+        files = [f for f in Path(expanded).iterdir() if f.is_file()]
+    else:
+        matches = glob.glob(expanded)
+        if matches:
+            files = [Path(m) for m in matches if os.path.isfile(m)]
+        elif os.path.isfile(expanded):
+            files = [Path(expanded)]
 
-    matches = glob.glob(expanded)
-    if matches:
-        return [Path(m) for m in matches if os.path.isfile(m)]
+    if not files:
+        return []
 
-    if os.path.isfile(expanded):
-        return [Path(expanded)]
+    valid_files = []
+    for file_path in files:
+        skip, reason = should_skip_file(file_path, allowed_ext)
+        if skip:
+            print(f"Skipped: {file_path.name} ({reason})")
+        else:
+            valid_files.append(file_path)
 
-    return []
+    return valid_files
 
 
 def display_form_types():
@@ -323,6 +348,11 @@ Supported form types:
         "--move",
         action="store_true",
         help="Rename/move original files instead of copying"
+    )
+    parser.add_argument(
+        "--ext",
+        help="Additional extensions to allow (comma-separated, "
+             "e.g., 'docx,txt')"
     )
     return parser.parse_args()
 
@@ -467,11 +497,20 @@ def main():
     mode = "MOVE" if args.move else "COPY"
     print(f"\nMode: {mode} | Output: {args.output}")
 
+    allowed_ext = set(ALLOWED_EXTENSIONS)
+    if args.ext:
+        for ext in args.ext.split(','):
+            ext = ext.strip()
+            if ext and not ext.startswith('.'):
+                ext = '.' + ext
+            if ext:
+                allowed_ext.add(ext.lower())
+
     file_queue = []
 
     if args.files:
         for path_spec in args.files:
-            file_queue.extend(expand_file_paths(path_spec))
+            file_queue.extend(expand_file_paths(path_spec, allowed_ext))
 
         if not file_queue:
             print("No files found matching the specified paths.")
@@ -505,7 +544,7 @@ def main():
                 print("Goodbye!")
                 break
 
-            expanded = expand_file_paths(file_path)
+            expanded = expand_file_paths(file_path, allowed_ext)
             if len(expanded) > 1:
                 file_queue.extend(expanded[1:])
                 print(
