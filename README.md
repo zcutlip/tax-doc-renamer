@@ -2,7 +2,7 @@
 
 A command-line tool for renaming tax documents according to a standardized naming convention.
 
-**Project Home**: https://codeberg.org/zcutlip/tax-doc-renamer
+**Project Home**: https://github.com/zcutlip/tax-doc-renamer
 
 <div style="text-align: center">
   <img src="assets/screen-recording.gif" alt="Screen recodring of the renaming script in use."/>
